@@ -1,16 +1,49 @@
-# React + Vite
+# AI CRM Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This is the user interface for the AI-Powered CRM Dashboard, built using React and Vite for a lightning-fast development experience.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Modern UI:** Clean, responsive design with interactive components.
+- **State Management:** Utilizes React Context and hooks for efficient state handling.
+- **Data Visualization:** Charts and metrics on the dashboard to track sales performance.
+- **AI Features UI:** Modals and sidebars to interact with AI-generated email drafts and lead insights.
+- **Mock Mode:** Can run independently using local mock data (configured in `src/lib/services.js`) before the backend is fully wired.
 
-## React Compiler
+## Prerequisites
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Node.js (v16+)
 
-## Expanding the ESLint configuration
+## Setup & Installation
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+1. **Install Dependencies:**
+   ```bash
+   npm install
+   ```
+
+2. **Environment Variables:**
+   Create a `.env` file in the root of the `frontend` directory based on `.env.example`.
+   ```env
+   VITE_API_URL=http://localhost:8000/api
+   ```
+
+3. **Start the Development Server:**
+   ```bash
+   npm run dev
+   ```
+   The application will start on `http://localhost:5173`.
+
+## Connecting to the Backend
+
+If you are developing UI features without a running backend, the app can use mock data. 
+To connect to the real backend API:
+1. Ensure your backend server is running on port `8000`.
+2. Check `src/lib/api.js` and `src/lib/services.js` to ensure real Axios calls are enabled instead of mock responses.
+
+## Build for Production
+
+To create a production-ready build:
+```bash
+npm run build
+```
+The optimized files will be generated in the `dist` directory.
