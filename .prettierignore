@@ -1,0 +1,11 @@
+node_modules/
+**/dist/
+.cache/
+backend/
+package-lock.json
+test-results/
+playwright-report/
+**/.env*
+**/assets/
+**/public/
+**/*.css

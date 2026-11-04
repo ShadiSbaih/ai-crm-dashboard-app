@@ -1,0 +1,38 @@
+{
+  "name": "ttp-crm",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.12.0 <23"
+  },
+  "scripts": {
+    "dev": "npm run build -w @crm/contracts && concurrently -k -n contracts,api,web \"npm run dev -w @crm/contracts\" \"npm run dev -w @crm/api\" \"npm run dev -w @crm/web\"",
+    "build": "npm run build -w @crm/contracts && npm run build -w @crm/api && npm run build -w @crm/web",
+    "typecheck": "npm run build -w @crm/contracts && npm run typecheck --workspaces --if-present && tsc -p tsconfig.tools.json",
+    "lint": "eslint .",
+    "test:api": "npm run build -w @crm/contracts && npm run test -w @crm/api",
+    "test:e2e": "npm run build && playwright test",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:api && npm run test:e2e",
+    "start:api": "npm run start -w @crm/api",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.58.0",
+    "@types/node": "^22.0.0",
+    "concurrently": "^9.2.0",
+    "eslint": "^10.3.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.6.0",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.72.1",
+    "prettier": "^3.9.10"
+  },
+  "packageManager": "npm@11.21.1"
+}

@@ -1,44 +1,80 @@
-# AI-Powered CRM Dashboard
+# TTP CRM
 
-Welcome to the AI-Powered CRM Dashboard project! This is a modern, full-stack Customer Relationship Management (CRM) application that integrates Artificial Intelligence to provide intelligent lead scoring, email drafting, and sales insights.
+A React TypeScript CRM with a NestJS API, MongoDB, and Gemini summaries, email drafts, and sales insights.
 
-## Project Structure
+## Workspace
 
-This repository is structured as a monorepo containing two main parts:
+| Package              | Responsibility                                                                                           |
+| -------------------- | -------------------------------------------------------------------------------------------------------- |
+| `apps/web`           | React 19 / Vite 8 SPA, feature components, TanStack Query 5, and custom Tailwind UI                      |
+| `apps/api`           | NestJS 12 / Mongoose 8 API with feature controllers, services, concrete repositories, and DTO validation |
+| `packages/contracts` | Framework-independent transport types and domain constants                                               |
 
-- **/frontend**: A React application built with Vite, utilizing modern state management and beautiful UI components.
-- **/backend**: A Node.js and Express server that handles API requests, database interactions (MongoDB), and integrates with AI services.
+Use Node **22.12+ within Node 22** and npm **11.21.1**. TypeScript is pinned to the compatible **6.0** toolchain. Application packages use ESM.
 
-## Features
+## Start locally
 
-- 🤖 **AI Lead Analysis:** Automatically score and summarize leads to prioritize sales efforts.
-- 📧 **AI Email Drafting:** Generate personalized, context-aware emails for leads and contacts.
-- 📊 **Interactive Dashboard:** Beautiful charts and metrics to track pipeline value and conversion rates.
-- 🔒 **Secure Authentication:** JWT-based user authentication and protected routes.
-- ⚡ **Real-Time UI:** Fast and responsive user interface built with React.
+1. Install dependencies from the repository root:
 
-## Getting Started
+   ```sh
+   npx --yes npm@11.21.1 ci
+   ```
 
-To run this project locally, you will need to start both the frontend and backend servers.
+2. Copy `apps/api/.env.example` to `apps/api/.env` and set `MONGO_URI` and `JWT_SECRET`. Supply a local or hosted MongoDB instance. `GEMINI_API_KEY` is optional; AI endpoints return 503 until configured. The existing local backend environment was retained at `apps/api/.env` during migration.
+3. Optionally copy `apps/web/.env.example` to `apps/web/.env` to change the public API URL. Keep private keys in the API environment.
+4. Run both apps and the contracts watcher:
 
-### 1. Backend Setup
-Navigate to the `backend` directory and follow the instructions in the [Backend README](./backend/README.md).
+   ```sh
+   npm run dev
+   ```
 
-```bash
-cd backend
-npm install
-npm run dev
+The web app runs at **http://localhost:5173** and the API at **http://localhost:8000/api**. Register an account to get started. The login page's demo credential shortcut is retained, but this repository does not seed that account.
+
+## Commands
+
+| Command                                   | Purpose                                                       |
+| ----------------------------------------- | ------------------------------------------------------------- |
+| `npm run dev`                             | Build contracts, then watch contracts, API, and web           |
+| `npm run build`                           | Build contracts, API, and web in dependency order             |
+| `npm run start:api`                       | Start the built API using its workspace environment           |
+| `npm run lint`                            | ESLint across application, contract, and test code            |
+| `npm run typecheck`                       | Strict checks across packages, tests, and tooling             |
+| `npm run format` / `npm run format:check` | Format or check source formatting                             |
+| `npm run test:api`                        | API integration and Gemini boundary tests                     |
+| `npm run test:e2e`                        | Build both apps and run Chromium smoke tests                  |
+| `npm run check`                           | Formatting, lint, types, API tests, builds, and browser tests |
+
+The API build is `apps/api/dist`; the static web build is `apps/web/dist`. A static host must serve `index.html` for browser-history routes. Hosting and deployment are outside this migration.
+
+## Tests
+
+Tests require a **dedicated MongoDB connection** in `TEST_MONGO_URI`. Its database name must include `_test`, for example `ttp_crm_test`. The API suite uses a database suffixed `_api`, and browser tests use `_browser`. The API suite drops only its dedicated test database. Browser fixtures use unique accounts and remain in the browser test database.
+
+PowerShell:
+
+```powershell
+$env:TEST_MONGO_URI = 'mongodb://127.0.0.1:27017/ttp_crm_test'
+npx playwright install chromium
+npm run check
 ```
 
-### 2. Frontend Setup
-Navigate to the `frontend` directory and follow the instructions in the [Frontend README](./frontend/README.md).
+POSIX shells:
 
-```bash
-cd frontend
-npm install
-npm run dev
+```sh
+export TEST_MONGO_URI=mongodb://127.0.0.1:27017/ttp_crm_test
+npx playwright install chromium
+npm run check
 ```
 
-## Environment Variables
+Browser tests start the built API and web preview on ports **8000** and **5173**; those ports must be free. No real Gemini calls are made. GitHub Actions provisions MongoDB and Chromium and runs the same check command.
 
-You will need to set up `.env` files in both the frontend and backend directories. Please refer to `.env.example` inside those directories for the required keys.
+## Architecture and API
+
+- Keep database access inside feature repositories and business rules inside services. Controllers handle HTTP and DTO validation. Cross-feature data access uses exported services.
+- Keep Mongoose documents and Nest decorators inside the API. Shared contracts describe JSON, with string IDs and ISO date strings.
+- Keep server state in feature query hooks. Query keys include the current user and server filters; successful writes invalidate affected data. AuthContext owns the bearer-token session, and form/filter/dialog state remains local.
+- Query defaults are `staleTime: 0`, no retries, and no refetch on window focus or reconnect. Explicit logout/account changes clear the query cache.
+- API responses use `{ data }`, collections add `meta.count`, and errors use `{ error: { code, message, details? } }`. Partial writes use PATCH, creates return 201, and deletes return empty 204 responses.
+- Unknown write fields are rejected. Task/note reference inputs use string IDs or `null`; response references are summaries containing `id`, `name`, and `company`, or `null`.
+
+See [the behavior inventory and deferred issues](docs/migration.md) for the migration boundary.
